@@ -1,39 +1,201 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Avito AAA</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <nav class="navbar bg-light">
-      <div class="container-fluid">
-        <a class="navbar-brand" href="/">
-          <img src="/static/avito.svg" alt="avito" />
-        </a>
-      </div>
-    </nav>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>OCR - Распознавание текста</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #00aaff;
+            margin-top: 0;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 8px;
+        }
+        .error-box {
+            background: #fdecea;
+            color: #d93025;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #d93025;
+        }
+        .error-box::before {
+            content: "⚠️ ";
+        }
+        .image-wrapper {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .image-wrapper img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .upload-form {
+            border: 2px dashed #00aaff;
+            border-radius: 8px;
+            padding: 25px;
+            background: #fafcff;
+            margin-bottom: 20px;
+        }
+        .upload-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .upload-form input[type="file"],
+        .upload-form input[type="number"] {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .upload-form button {
+            background: #00aaff;
+            color: #fff;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .upload-form button:hover {
+            background: #0088cc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        thead tr {
+            background: #f0f2f5;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            cursor: pointer;
+            user-select: none;
+        }
+        th:hover {
+            background: #e5e9ef;
+        }
+        th::after {
+            content: " ⇅";
+            color: #999;
+            font-size: 12px;
+        }
+        td img {
+            max-height: 50px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    {% if not error and not words and not image %}
+        <h1>OCR — Распознавание текста на изображении</h1>
+    {% endif %}
 
-    <!-- этот блок можно удалять -->
-    <div class="container">
-      <p class="text-center">
-        Шаблон подключился! Теперь на его базе можно начинать делать веб
-        приложение.
-      </p>
-      <p class="text-center">
-        Удали этот блок и скопируй сюда содержимое тега <code>body</code> из
-        домашнего задания с занятия 2.
-      </p>
-    </div>
-    <!-- блок выше можно удалять -->
+    {% if error %}
+        <div class="error-box">
+            <strong>Error</strong><br>
+            {{ error }}
+        </div>
+    {% endif %}
 
-    <footer class="container mt-5">
-      <p class="text-center text-muted">© 2025 Академия Аналитиков Авито</p>
-    </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  </body>
+    {% if image %}
+        <h2>Результат распознавания</h2>
+        <div class="image-wrapper">
+            <img src="{{ image }}" alt="Annotated image">
+        </div>
+    {% endif %}
+
+    <form class="upload-form" method="post" enctype="multipart/form-data">
+        <label for="file">Загрузите изображение:</label>
+        <input type="file" id="file" name="file" accept=".jpg,.jpeg,.png,.gif,.bmp,.tiff,.webp" required>
+
+        <label for="min_threshold">Минимальный порог точности:</label>
+        <input type="number" id="min_threshold" name="min_threshold" min="0" max="1" step="0.01" value="0.0">
+
+        <button type="submit">Распознать</button>
+    </form>
+
+    {% if words %}
+        <h2>Распознанные слова</h2>
+        <table id="results-table">
+            <thead>
+                <tr>
+                    <th data-col="0" data-type="str">Изображение</th>
+                    <th data-col="1" data-type="str">Слово</th>
+                    <th data-col="2" data-type="num">Точность</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in words %}
+                    <tr>
+                        <td><img src="{{ w.image }}" alt="word crop"></td>
+                        <td>{{ w.word }}</td>
+                        <td>{{ "%.4f"|format(w.accuracy) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+
+<script>
+(function() {
+    var table = document.getElementById('results-table');
+    if (!table) return;
+    var headers = table.querySelectorAll('th');
+    headers.forEach(function(th) {
+        th.addEventListener('click', function() {
+            var col = parseInt(th.getAttribute('data-col'), 10);
+            var type = th.getAttribute('data-type');
+            var asc = th.getAttribute('data-asc') !== 'true';
+            headers.forEach(function(h) { h.removeAttribute('data-asc'); });
+            th.setAttribute('data-asc', asc);
+            var tbody = table.tBodies[0];
+            var rows = Array.prototype.slice.call(tbody.rows);
+            rows.sort(function(a, b) {
+                var av = a.cells[col].innerText.trim();
+                var bv = b.cells[col].innerText.trim();
+                if (type === 'num') {
+                    return asc ? parseFloat(av) - parseFloat(bv) : parseFloat(bv) - parseFloat(av);
+                }
+                return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+            });
+            rows.forEach(function(r) { tbody.appendChild(r); });
+        });
+    });
+})();
+</script>
+</body>
 </html>
