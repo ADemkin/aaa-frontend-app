@@ -18,18 +18,74 @@
       </div>
     </nav>
 
-    <!-- этот блок можно удалять -->
-    <div class="container">
-      <p class="text-center">
-        Шаблон подключился! Теперь на его базе можно начинать делать веб
-        приложение.
-      </p>
-      <p class="text-center">
-        Удали этот блок и скопируй сюда содержимое тега <code>body</code> из
-        домашнего задания с занятия 2.
-      </p>
-    </div>
-    <!-- блок выше можно удалять -->
+    <main class="container py-5">
+        <div class="row justify-content-center">
+
+          <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+
+            {% if not error and not words and not image%}
+            <h1 class="text-center mb-4">Форма загрузки файла</h1>
+            {% endif %}
+
+            {% if error%}
+            <div class="alert alert-danger mb-4" role="alert">
+              <strong>Ошибка:</strong> {{error}}
+            </div>
+            {% endif %}
+
+            {% if image %}
+            <img
+              src="{{image}}"
+              class="img-fluid rounded mx-auto d-block mb-4"
+              alt="Изображение для распознавания"
+            />
+            {% endif %}
+
+            <form class="card mb-4" method="POST" enctype="multipart/form-data">
+              <div class="card-body">
+                <div class="mb-3">
+                  <label for="fileUpload" class="form-label">Загрузите изображение</label>
+                  <input class="form-control" type="file" id="fileUpload" name="file"/>
+                </div>
+                <button type="submit" class="btn btn-primary">Распознать</button>
+              </div>
+            </form>
+
+            {% if words %}
+            <div class="table-responsive">
+              <table class="table table-striped table-bordered align-middle bg-white">
+                <thead class="table-dark">
+                  <tr>
+                    <th scope="col">№</th>
+                    <th scope="col">Слово</th>
+                    <th scope="col">Точность</th>
+                    <th scope="col">Изображение</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for word in words %}
+                  <tr>
+                    <th scope="row">{{loop.index}}</th>
+                    <td>{{word.word}}</td>
+                    <td class="
+                    {% if word.accuracy > 0.95 %}
+                     table-success
+                    {%elif word.accuracy > 0.85 %}
+                     table-warning
+                    {% elif word.accuracy > 0.5 %}
+                     table-danger
+                    {% endif %}
+                    ">{{ "%.2f" | format(word.accuracy * 100)}}%</td>
+                    <td><img src="{{word.image}}" class="img-fluid rounded mx-auto d-block mb-4" alt="Распознанный фрагмент"/></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+    </main>
 
     <footer class="container mt-5">
       <p class="text-center text-muted">© 2025 Академия Аналитиков Авито</p>
