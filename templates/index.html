@@ -5,9 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Avito AAA</title>
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      href="https://cdn.jsdelivr.net/npm/bootswatch@5.2.3/dist/lux/bootstrap.min.css"
       rel="stylesheet"
     />
+    <style>
+      .error-block {
+        background: #f8d7da;
+        border: 1px solid #f5c2c7;
+        border-radius: 5px;
+        color: #842029;
+        padding: 12px 16px;
+      }
+      .error-label {
+        font-weight: 800;
+        margin-right: 6px;
+      }
+      img.preview {
+        max-width: 100%;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+      }
+    </style>
   </head>
   <body>
     <nav class="navbar bg-light">
@@ -18,18 +36,69 @@
       </div>
     </nav>
 
-    <!-- этот блок можно удалять -->
-    <div class="container">
-      <p class="text-center">
-        Шаблон подключился! Теперь на его базе можно начинать делать веб
-        приложение.
-      </p>
-      <p class="text-center">
-        Удали этот блок и скопируй сюда содержимое тега <code>body</code> из
-        домашнего задания с занятия 2.
-      </p>
+    <div class="container" style="max-width: 720px; margin-top: 40px; margin-bottom: 60px;">
+
+      {% if not error and not image and not words %}
+      <h1 class="text-center mb-4">Загрузка данных</h1>
+      {% endif %}
+
+      {% if error %}
+      <div class="error-block mb-4">
+        <span class="error-label">Ошибка:</span>
+        {{ error }}
+      </div>
+      {% endif %}
+
+      {% if image %}
+      <div class="text-center mb-4">
+        <img class="preview" src="{{ image }}" alt="Обработанное изображение" />
+      </div>
+      {% endif %}
+
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Загрузить изображение</h5>
+          <p class="card-text">Выберите JPEG или PNG файл с вашего устройства</p>
+          <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label">Файл (JPEG или PNG)</label>
+              <input
+                type="file"
+                name="file"
+                accept="image/jpeg,image/png"
+                class="form-control"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">Загрузить</button>
+          </form>
+        </div>
+      </div>
+
+      {% if words %}
+      <h5 class="mb-3">Распознанные слова</h5>
+      <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Фрагмент</th>
+            <th>Слово</th>
+            <th>Точность</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in words %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><img src="{{ item.image }}" alt="{{ item.word }}" style="max-height: 40px;" /></td>
+            <td>{{ item.word }}</td>
+            <td>{{ (item.accuracy * 100) | round(1) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
     </div>
-    <!-- блок выше можно удалять -->
 
     <footer class="container mt-5">
       <p class="text-center text-muted">© 2025 Академия Аналитиков Авито</p>
