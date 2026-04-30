@@ -200,43 +200,49 @@
       </div>
 
       <section class="card">
-        <h1>Загрузка файла с текстом</h1>
-        <p class="lead">
-          Страница для практики: можно загрузить изображение, отправить его на обработку
-          и посмотреть, какие слова сервис смог распознать.
-        </p>
+        {% if not error and not words and not image %}
+          <h1>Загрузка файла с текстом</h1>
+          <p class="lead">
+            Загрузите `.jpeg` изображение, и сервис попробует распознать текст,
+            выделить найденные фрагменты на картинке и показать результат в таблице.
+          </p>
+        {% endif %}
 
-        <div class="error-box" role="alert">
-          <div class="error-title">Ошибка загрузки</div>
-          <div>
-            {% if error %}
-              {{ error }}
-            {% else %}
-              Не удалось загрузить предыдущий файл. Проверьте формат изображения и попробуйте ещё раз.
-            {% endif %}
+        {% if error %}
+          <div class="error-box" role="alert">
+            <div class="error-title">Ошибка загрузки</div>
+            <div>{{ error }}</div>
           </div>
-        </div>
-
-        <div class="preview-box">
-          <img src="{{ image }}" alt="Предпросмотр файла" />
-        </div>
+        {% endif %}
 
         <div class="form-box">
           <h2>Форма загрузки</h2>
           <p>
-            Выберите картинку с текстом и нажмите кнопку отправки. После submit
-            сервис попробует выделить найденные слова и показать их в таблице ниже.
+            Выберите `.jpeg` картинку с текстом и нажмите кнопку отправки. После submit
+            сервис покажет изображение с полигонами и, если слова найдутся, таблицу с результатами.
           </p>
 
           <form method="post" enctype="multipart/form-data" class="upload-panel">
             <label for="file">Файл для обработки</label>
-            <input id="file" name="file" type="file" required />
+            <input
+              id="file"
+              name="file"
+              type="file"
+              accept=".jpeg,.jpg,image/jpeg"
+              required
+            />
             <div class="hint">
-              Лучше всего подходят обычные изображения, на которых есть надписи или отдельные слова.
+              Поддерживаются файлы в формате `.jpeg` или `.jpg`.
             </div>
             <button type="submit">Загрузить файл</button>
           </form>
         </div>
+
+        {% if image %}
+          <div class="preview-box">
+            <img src="{{ image }}" alt="Картинка с полигонами вокруг найденных слов" />
+          </div>
+        {% endif %}
 
         {% if words %}
           <div class="table-box">
@@ -263,31 +269,6 @@
                       </td>
                       <td>{{ item.word }}</td>
                       <td>{{ "%.2f"|format(item.accuracy) }}</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {% elif placeholder_rows %}
-          <div class="table-box">
-            <h2>Пример таблицы</h2>
-            <p>Пока файл не загружен, здесь можно оставить тестовые данные для будущей работы.</p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Название файла</th>
-                    <th scope="col">Дата загрузки</th>
-                    <th scope="col">Статус</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for row in placeholder_rows %}
-                    <tr>
-                      <td>{{ row.name }}</td>
-                      <td>{{ row.date }}</td>
-                      <td>{{ row.status }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>

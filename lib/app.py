@@ -17,29 +17,6 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"))
 templates = Jinja2Templates(directory="templates")
 
-DEFAULT_IMAGE_URL = (
-    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3"
-    "?auto=format&fit=crop&w=1200&q=80"
-)
-
-PLACEHOLDER_ROWS = [
-    {
-        "name": "report_january.pdf",
-        "date": "15.01.2026",
-        "status": "Принят",
-    },
-    {
-        "name": "budget_q1.xlsx",
-        "date": "20.02.2026",
-        "status": "Проверка",
-    },
-    {
-        "name": "presentation.docx",
-        "date": "10.03.2026",
-        "status": "Отклонён",
-    },
-]
-
 
 @app.get("/", response_class=HTMLResponse)
 def get_index(request: Request) -> Response:
@@ -48,8 +25,7 @@ def get_index(request: Request) -> Response:
         "index.html",
         {
             "error": None,
-            "image": DEFAULT_IMAGE_URL,
-            "placeholder_rows": PLACEHOLDER_ROWS,
+            "image": None,
             "words": [],
         },
     )
@@ -62,8 +38,7 @@ def infer_model(
     model: Reader = Depends(get_model, use_cache=True),
 ) -> Response:
     ctx: dict = {
-        "image": DEFAULT_IMAGE_URL,
-        "placeholder_rows": [],
+        "image": None,
         "words": [],
         "error": None,
     }
