@@ -1,5 +1,7 @@
 .DS_Store
 venv
+.venv
+.easyocr/
 tests/.artifacts/
 __pycache__
 lib/templates/backup.html

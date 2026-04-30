@@ -20,15 +20,15 @@ templates = Jinja2Templates(directory="templates")
 
 @app.get("/", response_class=HTMLResponse)
 def get_index(request: Request) -> Response:
-    return Response(
-        content=f"""
-            <h1>Работает!</h1>
-            <p>теперь загляни в <pre>{__name__.replace(".", "/")}.py</pre></p>
-            <!-- а этот код можно удалить -->
-        """,
-        media_type="text/html",
+    return templates.TemplateResponse(
+        request,
+        "index.html",
+        {
+            "error": None,
+            "image": None,
+            "words": [],
+        },
     )
-    # return templates.TemplateResponse(request, "index.html")
 
 
 @app.post("/", response_class=HTMLResponse)
@@ -37,7 +37,11 @@ def infer_model(
     request: Request,
     model: Reader = Depends(get_model, use_cache=True),
 ) -> Response:
-    ctx: dict = {}
+    ctx: dict = {
+        "image": None,
+        "words": [],
+        "error": None,
+    }
     try:
         image = open_image(file.file)
         draw = PolygonDrawer.from_image(image)
