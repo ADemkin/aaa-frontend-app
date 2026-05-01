@@ -10,30 +10,61 @@
     />
   </head>
   <body>
-    <nav class="navbar bg-light">
-      <div class="container-fluid">
-        <a class="navbar-brand" href="/">
-          <img src="/static/avito.svg" alt="avito" />
-        </a>
-      </div>
-    </nav>
 
-    <!-- этот блок можно удалять -->
-    <div class="container">
-      <p class="text-center">
-        Шаблон подключился! Теперь на его базе можно начинать делать веб
-        приложение.
-      </p>
-      <p class="text-center">
-        Удали этот блок и скопируй сюда содержимое тега <code>body</code> из
-        домашнего задания с занятия 2.
-      </p>
+    {% if not words and not error and not image %} 
+    <div class="container mt-3">
+        <h1 class="display-1 text-center">Очень важный сервис по загрузке совершенно секретных файлов</h1>
     </div>
-    <!-- блок выше можно удалять -->
+    {% endif %}
 
-    <footer class="container mt-5">
-      <p class="text-center text-muted">© 2025 Академия Аналитиков Авито</p>
-    </footer>
+    {% if image %}
+    <div class="container mt-3">
+        <img src={{ image }} 
+             class="rounded-5 mx-auto d-block img-fluid" alt="Изображение для распознавания">
+    </div>
+    {% endif %}
+
+    {% if error %} 
+    <div class="container mt-3">
+        <div class="alert alert-danger text-center" role="alert">
+            {{ error }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="container mt-3">
+        <form class="border border-1 rounded-3 p-3" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="formFile" class="form-label">Выберите изображение для распознавания</label>
+                <input class="form-control" type="file" id="formFile" name="file">
+            </div>
+            <button type="submit" class="btn btn-primary">Отправить изображение</button>
+        </form>
+    </div>
+
+    {% if words %}
+    <div class="container mt-3">
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr>
+                    <th scope="col">Слово</th>
+                    <th scope="col">Точность</th>
+                    <th scope="col">Изображение</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for word in words %}
+                <tr>
+                    <td>{{ word.word }}</td>
+                    <td>{{ "%.2f" | format(word.accuracy * 100) }}%</td>
+                    <td><img src="{{ word.image }}" /></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
